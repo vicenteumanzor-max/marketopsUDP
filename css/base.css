@@ -1,55 +1,72 @@
-/* Estilos globales: reset, navegación, footer y colores de estado (todas las páginas) */
 
+/* Estilos globales de MarketOps */
+
+/* Fuente */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* Variables de colores */
+:root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --text: #1c2333;
+    --muted: #667085;
+    --primary: #2563eb;
+    --ok: #16a34a;
+    --warn: #f59e0b;
+    --danger: #dc2626;
+    --border: #e4e7ec;
+}
+
+/* Tema oscuro */
+[data-theme="dark"] {
+    --bg: #0f1420;
+    --surface: #1a2133;
+    --text: #e8ecf5;
+    --muted: #98a2b3;
+    --primary: #60a5fa;
+    --border: #2a3350;
+}
+
+/* Configuración general */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Verdana;
-    font-weight: 400;
-    max-width: 100%;
+    font-family: 'Poppins', system-ui, sans-serif;
 }
 
+body {
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.2s, color 0.2s;
+}
+
+/* Navegación */
 .nav {
     display: flex;
-    align-items: center; 
-    gap: 30px; 
-    background-color: white;
-    border-bottom: 2px solid #eeeeee;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    align-items: center;
+    gap: 30px;
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-.barra{
+.barra {
     display: flex;
     gap: 20px;
 }
 
-h1{
-    text-align: center;
-}
-
 .barra a {
-    text-decoration: none; 
-    color: #333333;
-    font-weight: bold;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
 }
 
-footer{
-    background-color: black;
-    color: white;
+h1 {
     text-align: center;
-    padding: 20px;
-    margin-top: 50px;
 }
 
-
-.texto-rojo {
-    color: #e63946;
-}
-
-.texto-verde {
-    color: #2a9d8f;
-}
-
+/* Usuario */
 .usuario {
     margin-left: auto;
     display: flex;
@@ -63,4 +80,51 @@ footer{
     padding: 6px 14px;
     border-radius: 15px;
     text-decoration: none;
+}
+
+/* Estados */
+.texto-rojo {
+    color: #e63946;
+}
+
+.texto-verde {
+    color: #2a9d8f;
+}
+
+/* Tarjetas */
+.card {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+/* Footer */
+footer {
+    background: #111827;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 50px;
+}
+/* Botón para cambiar el tema */
+
+.btn-tema {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.btn-tema:hover {
+    transform: scale(1.1);
 }
