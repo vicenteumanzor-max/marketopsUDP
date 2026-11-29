@@ -1,0 +1,103 @@
+/* Historial de fallas (historial.html) */
+.resumen-historial {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px 20px 0;
+}
+
+.resumen-historial div {
+    flex: 1 1 150px;
+    background-color: white;
+    border-radius: 20px;
+    padding: 15px 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.resumen-historial strong {
+    display: block;
+    font-size: 28px;
+    color: darkgreen;
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+}
+
+.filtros label {
+    font-weight: bold;
+}
+
+.filtros select {
+    padding: 8px 14px;
+    border: 2px solid darkgreen;
+    border-radius: 20px;
+    color: darkgreen;
+    font-weight: bold;
+    background: white;
+}
+
+.tabla-contenedor {
+    margin: 0 20px 20px;
+    overflow-x: auto;
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #eeeeee;
+}
+
+th {
+    background-color: darkgreen;
+    color: white;
+    font-weight: bold;
+}
+
+tbody tr:hover td {
+    background-color: #f4faf4;
+}
+
+.sin-datos {
+    text-align: center;
+    padding: 20px;
+}
+
+
+.estado {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.estado-pendiente {
+    background-color: #e63946;
+    color: white;
+}
+
+.estado-proceso {
+    background-color: #f4c95d;
+    color: black;
+}
+
+.estado-resuelta {
+    background-color: #2a9d8f;
+    color: white;
+}
