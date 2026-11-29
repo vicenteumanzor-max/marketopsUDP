@@ -1,69 +1,147 @@
-document.addEventListener('DOMContentLoaded', function() { 
-    
-    const verificador = sessionStorage.getItem('usuarioLogueado');
+
+document.addEventListener('DOMContentLoaded', function() {
+
     const ruta = window.location.pathname;
-    
-    if (!verificador) {
-        if (!ruta.includes('index.html')) {
-            alert("Acceso denegado. Debe iniciar sesión primero.");
-            window.location.href = '../index.html';
-        }
-        return; 
-    }
-    
-    const usuarioActivo = JSON.parse(verificador);
-    
-    if (ruta.includes('panel-sucursales.html') && usuarioActivo.rol === 'encargado') {
-        alert("Acceso denegado. Su rol no puede acceder a esta página");
-        window.location.href = `detalles.html?id=${usuarioActivo.id_sucursal}`;
-        return;
-    }
-    
-    if (ruta.includes('index.html')) {
-        if (usuarioActivo.rol === 'administrativo' || usuarioActivo.rol === 'soporte') {
-            alert("Ya inició sesión. Será redireccionado.")
-            window.location.href = "html/panel-sucursales.html";
-            return;
-        } else {
-            alert("Ya inició sesión. Será redireccionado.")
-            window.location.href = `html/detalles.html?id=${usuarioActivo.id_sucursal}`;
-            return;
-        }
-    }
-   if (ruta.includes('detalles.html') && usuarioActivo.rol === 'encargado') {
-        const params = new URLSearchParams(window.location.search);
-        const idSucursalURL = params.get('id');
 
-        
-        if (idSucursalURL && parseInt(idSucursalURL) !== parseInt(usuarioActivo.id_sucursal)) {
-            alert("Acceso denegado. No tienes permisos para ver otra sucursal.");
-            window.location.href = `detalles.html?id=${usuarioActivo.id_sucursal}`;
+    const esInicio = ruta.endsWith('index.html') || ruta === '/';
+
+    // URL de la API de MarketOps
+    const esLocal = ['localhost', '127.0.0.1']
+        .includes(window.location.hostname);
+
+    const API = esLocal
+        ? `http://${window.location.hostname}:4000/api`
+        : '/api';
+
+    // Verificar la sesión almacenada en MongoDB
+    fetch(`${API}/me`, {
+        credentials: 'include'
+    })
+    .then(respuesta => {
+
+        if (!respuesta.ok) {
+            throw new Error('No autenticado');
+        }
+
+        return respuesta.json();
+    })
+    .then(usuarioActivo => {
+
+        // Si ya inició sesión, no debe volver al login
+        if (esInicio) {
+
+            if (
+                usuarioActivo.rol === 'administrador' ||
+                usuarioActivo.rol === 'administrativo' ||
+                usuarioActivo.rol === 'soporte'
+            ) {
+                window.location.href = 'html/panel-sucursales.html';
+            }
+
+            else if (usuarioActivo.rol === 'encargado') {
+                window.location.href =
+                    `html/detalles.html?id=${usuarioActivo.sucursal}`;
+            }
+
             return;
         }
-    }
 
-    const cerrarsesion = document.getElementById('cerrar-sesión');
-    if (cerrarsesion) {
-        cerrarsesion.addEventListener('click', function(event) {
-            event.preventDefault();
-            sessionStorage.clear(); 
-            alert("Sesión cerrada correctamente.")
-            window.location.href = '../index.html';
-        });
-    }
+        // Restricciones para encargados
+        if (usuarioActivo.rol === 'encargado') {
 
-    const container = document.getElementById('usuario');
-    if (container) {
-        container.innerHTML = `Usuario: ${usuarioActivo.nombre}`;
-    }
- 
-    if (usuarioActivo.rol === 'administrativo' || usuarioActivo.rol === 'soporte') {
-        const barra = document.querySelector('.barra'); 
-        
-        if (barra) {
-            barra.insertAdjacentHTML('afterbegin', `
-                <a href="panel-sucursales.html">Panel Sucursales</a>
-            `);
+            if (
+                ruta.includes('panel-sucursales.html') ||
+                ruta.includes('historial.html')
+            ) {
+                alert('Acceso denegado. Su rol no puede acceder a esta página');
+
+                window.location.href =
+                    `detalles.html?id=${usuarioActivo.sucursal}`;
+
+                return;
+            }
+
+            if (ruta.includes('detalles.html')) {
+
+                const params = new URLSearchParams(window.location.search);
+                const idSucursalURL = params.get('id');
+
+                if (idSucursalURL !== usuarioActivo.sucursal) {
+
+                    alert('Acceso denegado. No tienes permisos para ver otra sucursal.');
+
+                    window.location.href =
+                        `detalles.html?id=${usuarioActivo.sucursal}`;
+
+                    return;
+                }
+            }
         }
-    }
+
+        // Mostrar nombre del usuario
+        const container = document.getElementById('usuario');
+
+        if (container) {
+            container.textContent = `Usuario: ${usuarioActivo.nombre}`;
+        }
+
+        // Mostrar navegación según el rol
+        if (
+            usuarioActivo.rol === 'administrador' ||
+            usuarioActivo.rol === 'administrativo' ||
+            usuarioActivo.rol === 'soporte'
+        ) {
+            const barra = document.querySelector('.barra');
+
+            if (barra) {
+                const panel = document.createElement('a');
+                panel.href = 'panel-sucursales.html';
+                panel.textContent = 'Panel Sucursales';
+
+                const historial = document.createElement('a');
+                historial.href = 'historial.html';
+                historial.textContent = 'Historial de Fallas';
+
+                barra.prepend(panel, historial);
+            }
+        }
+
+        // Cerrar sesión utilizando Express
+        const cerrarSesion = document.getElementById('cerrar-sesión');
+
+        if (cerrarSesion) {
+            cerrarSesion.addEventListener('click', function(event) {
+                event.preventDefault();
+
+                fetch(`${API}/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                })
+                .then(respuesta => {
+
+                    if (!respuesta.ok) {
+                        throw new Error('No se pudo cerrar sesión');
+                    }
+
+                    alert('Sesión cerrada correctamente.');
+
+                    window.location.href = '../index.html';
+                })
+                .catch(error => {
+                    console.error('Error al cerrar sesión:', error);
+                    alert('Hubo un error al cerrar sesión.');
+                });
+            });
+        }
+    })
+    .catch(error => {
+
+        console.error('Error al verificar sesión:', error);
+
+        // Si no hay sesión, no puede entrar a páginas protegidas
+        if (!esInicio) {
+            alert('Acceso denegado. Debe iniciar sesión primero.');
+            window.location.replace('../index.html');
+        }
+    });
 });
