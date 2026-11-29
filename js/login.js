@@ -1,3 +1,4 @@
+
 document.addEventListener('DOMContentLoaded', function() {
     const formLogin = document.getElementById('Inicio-sesion');
 
@@ -5,30 +6,57 @@ document.addEventListener('DOMContentLoaded', function() {
         formLogin.addEventListener('submit', function(event) {
             event.preventDefault();
 
-            const correo = document.getElementById('email').value.toLowerCase();
+            const correo = document.getElementById('email').value.trim().toLowerCase();
             const contrasena = document.getElementById('password').value;
 
-            fetch('data/users.json')
-            .then(respuesta => respuesta.json())
-            .then(users => {
-                const usuarioLogueado = users.find(
-                    usuario => usuario.correo.toLowerCase() === correo && usuario.password === contrasena
-                );
+            fetch('http://127.0.0.1:4000/api/login', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: correo,
+                    password: contrasena
+                })
+            })
+            .then(async respuesta => {
+                const datos = await respuesta.json();
 
-                if (usuarioLogueado) {
-                    sessionStorage.setItem('usuarioLogueado', JSON.stringify(usuarioLogueado));
-                    if (usuarioLogueado.rol === 'soporte' || usuarioLogueado.rol === 'administrativo') {
-                        window.location.href = "html/panel-sucursales.html";
-                    } else if (usuarioLogueado.rol === 'encargado') {
-                        window.location.href = `html/detalles.html?id=${usuarioLogueado.id_sucursal}`;
+                if (!respuesta.ok) {
+                    if (respuesta.status === 401) {
+                        throw new Error('Credenciales incorrectas');
                     }
-                } else {
-                    alert('Correo o contraseña incorrectos. ¿Olvidó la contraseña? Contactese con algún administrativo');
+
+                    throw new Error(datos.error || 'Error al iniciar sesión');
+                }
+
+                return datos;
+            })
+            .then(usuarioLogueado => {
+                // La sesión se crea en Express y se guarda en MongoDB.
+                // El navegador recibe la cookie automáticamente.
+
+                if (
+                    usuarioLogueado.rol === 'soporte' ||
+                    usuarioLogueado.rol === 'administrativo' ||
+                    usuarioLogueado.rol === 'administrador'
+                ) {
+                    window.location.href = "html/panel-sucursales.html";
+
+                } else if (usuarioLogueado.rol === 'encargado') {
+                    window.location.href =
+                        `html/detalles.html?id=${usuarioLogueado.sucursal}`;
                 }
             })
             .catch(error => {
-                console.error("Error al cargar los usuarios:", error);
-                alert("Hubo un error de conexión al intentar iniciar sesión");
+                console.error("Error al iniciar sesión:", error);
+
+                if (error.message === 'Credenciales incorrectas') {
+                    alert('Correo o contraseña incorrectos. ¿Olvidó la contraseña? Contactese con algún administrativo');
+                } else {
+                    alert("Hubo un error de conexión o autenticación al intentar iniciar sesión");
+                }
             });
         });
     }
