@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 : null
         };
 
-        // En edición, no modificar la contraseña si está vacía
+        // si se esta en edición, no modificar la contraseña si está vacía
         if (password) {
             datos.password = password;
         }

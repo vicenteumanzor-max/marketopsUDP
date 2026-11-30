@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -100,7 +99,7 @@ async function requireAuth(req, res, next) {
   }
   const user = await User.findById(req.session.usuario.id);
   if (!user || user.activo === false) {
-    req.session.destroy(() => {});
+    req.session.destroy(() => { });
     return res.status(401).json({ error: "Sesión no válida" });
   }
   req.usuario = {
@@ -125,7 +124,7 @@ function validarId(id) {
 }
 function comprobarSucursal(req, sucursalId) {
   if (req.usuario.rol === "encargado" &&
-      (!req.usuario.sucursalId || String(sucursalId) !== req.usuario.sucursalId)) {
+    (!req.usuario.sucursalId || String(sucursalId) !== req.usuario.sucursalId)) {
     throw errorHttp(403, "Solo puedes acceder a tu sucursal");
   }
 }
@@ -137,7 +136,7 @@ app.post("/api/login", loginLimiter, async (req, res, next) => {
   const { password } = req.body ?? {};
   const correo = req.body?.correo ?? req.body?.email;
   if (!textoValido(correo, 100) || !EMAIL_RE.test(correo.trim()) ||
-      typeof password !== "string" || password.length > 256) {
+    typeof password !== "string" || password.length > 256) {
     return res.status(400).json({ error: "Datos de inicio de sesión inválidos" });
   }
 
@@ -339,20 +338,20 @@ app.get("/api/fallas", requireRol("soporte", "administrador"), async (req, res) 
     }
     filtro.equipoId = equipoId || { $in: ids };
   }
-   const fallas = await Falla.find(filtro)
+  const fallas = await Falla.find(filtro)
     .populate({
-        path: "equipoId",
-        select: "nombre tipo estado sucursalId",
-        populate: {
-            path: "sucursalId",
-            select: "nombre direccion"
-          }
-        })
-       .sort({ fechaFalla: -1 });
+      path: "equipoId",
+      select: "nombre tipo estado sucursalId",
+      populate: {
+        path: "sucursalId",
+        select: "nombre direccion"
+      }
+    })
+    .sort({ fechaFalla: -1 });
 
-       console.log("Equipo recuperado:", fallas[0]?.equipoId);
+  console.log("Equipo recuperado:", fallas[0]?.equipoId);
 
-        res.json(fallas);
+  res.json(fallas);
 });
 
 app.get("/api/fallas/:id", requireRol("soporte", "administrador"), async (req, res) => {
@@ -398,7 +397,7 @@ app.patch("/api/fallas/:id", requireRol("soporte"), async (req, res) => {
   const { estado, estadoEquipo } = req.body ?? {};
   if (!ESTADOS_FALLA.includes(estado)) throw errorHttp(400, "Estado de falla inválido");
   if (estadoEquipo !== undefined &&
-      !["Con fallas", "Fuera de servicio"].includes(estadoEquipo)) {
+    !["Con fallas", "Fuera de servicio"].includes(estadoEquipo)) {
     throw errorHttp(400, "Estado de equipo inválido");
   }
   if (estado === "Resuelta" && estadoEquipo !== undefined) {
@@ -434,16 +433,14 @@ app.patch("/api/fallas/:id", requireRol("soporte"), async (req, res) => {
   res.json(actualizada);
 });
 
-
-
 app.get("/api/usuarios", requireRol("administrador"), async (req, res) => {
-    const usuarios = await User.find({})
-        .select("nombre correo rol sucursalId activo")
-        .populate("sucursalId", "nombre")
-        .sort({ nombre: 1 })
-        .lean();
+  const usuarios = await User.find({})
+    .select("nombre correo rol sucursalId activo")
+    .populate("sucursalId", "nombre")
+    .sort({ nombre: 1 })
+    .lean();
 
-    res.json(usuarios);
+  res.json(usuarios);
 });
 
 async function sucursalParaRol(rol, sucursalId) {
@@ -455,14 +452,12 @@ async function sucursalParaRol(rol, sucursalId) {
   return sucursalId;
 }
 
-
-
 app.post("/api/usuarios", requireRol("administrador"), async (req, res) => {
   const { nombre, correo, password, rol, sucursalId } = req.body ?? {};
   const rolFinal = rolNormalizado(rol);
   if (!textoValido(nombre) || !textoValido(correo, 100) ||
-      !EMAIL_RE.test(correo.trim()) || !ROLES.includes(rolFinal) ||
-      !passwordValida(password)) {
+    !EMAIL_RE.test(correo.trim()) || !ROLES.includes(rolFinal) ||
+    !passwordValida(password)) {
     throw errorHttp(400, "Nombre, correo, rol o contraseña inválidos");
   }
   const sucursal = await sucursalParaRol(rolFinal, sucursalId);
@@ -485,7 +480,7 @@ app.patch("/api/usuarios/:id", requireRol("administrador"), async (req, res) => 
     throw errorHttp(400, "Rol o estado activo inválido");
   }
   if (String(user._id) === req.usuario.id &&
-      (rolFinal !== "administrador" || activoFinal === false)) {
+    (rolFinal !== "administrador" || activoFinal === false)) {
     throw errorHttp(409, "No puedes quitarte tus propios permisos");
   }
   if (datos.nombre !== undefined) {
