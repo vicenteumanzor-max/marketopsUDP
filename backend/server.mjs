@@ -130,7 +130,7 @@ function comprobarSucursal(req, sucursalId) {
   }
 }
 
-// -------------------- SESIONES --------------------
+
 app.get("/api/salud", (req, res) => res.json({ ok: true }));
 
 app.post("/api/login", loginLimiter, async (req, res, next) => {
@@ -171,7 +171,7 @@ app.post("/api/logout", (req, res, next) => {
   });
 });
 
-// -------------------- SUCURSALES --------------------
+
 app.get("/api/sucursales", requireAuth, async (req, res) => {
   const filtro = req.usuario.rol === "encargado"
     ? { _id: req.usuario.sucursalId || null } : {};
@@ -206,7 +206,6 @@ app.get("/api/sucursales/:id/fallas", requireRol("soporte", "administrador"), as
   res.json(fallas);
 });
 
-// -------------------- EQUIPOS --------------------
 app.get("/api/equipos", requireAuth, async (req, res) => {
   const solicitada = req.query.sucursalId;
   if (solicitada) validarId(solicitada);
@@ -324,7 +323,7 @@ app.delete("/api/equipos/:id", requireRol("administrador"), async (req, res) => 
   res.status(204).end();
 });
 
-// -------------------- FALLAS --------------------
+
 app.get("/api/fallas", requireRol("soporte", "administrador"), async (req, res) => {
   const { sucursalId, equipoId } = req.query;
   const filtro = {};
@@ -435,9 +434,17 @@ app.patch("/api/fallas/:id", requireRol("soporte"), async (req, res) => {
   res.json(actualizada);
 });
 
-// No hay DELETE de fallas: el historial debe conservarse.
 
-// -------------------- USUARIOS (ADMINISTRADOR) --------------------
+
+app.get("/api/usuarios", requireRol("administrador"), async (req, res) => {
+    const usuarios = await User.find({})
+        .select("nombre correo rol sucursalId activo")
+        .populate("sucursalId", "nombre")
+        .sort({ nombre: 1 })
+        .lean();
+
+    res.json(usuarios);
+});
 
 async function sucursalParaRol(rol, sucursalId) {
   if (rol !== "encargado") return null;
@@ -447,6 +454,8 @@ async function sucursalParaRol(rol, sucursalId) {
   }
   return sucursalId;
 }
+
+
 
 app.post("/api/usuarios", requireRol("administrador"), async (req, res) => {
   const { nombre, correo, password, rol, sucursalId } = req.body ?? {};
