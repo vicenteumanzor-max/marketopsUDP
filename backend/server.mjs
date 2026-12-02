@@ -7,6 +7,8 @@ import MongoStore from "connect-mongo";
 import argon2 from "argon2";
 import bcrypt from "bcrypt";
 import { rateLimit } from "express-rate-limit";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { Sucursal } from "./models/sucursal.mjs";
 import { Equipo } from "./models/equipo.mjs";
@@ -16,7 +18,11 @@ import { User } from "./models/users.mjs";
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const PRODUCCION = process.env.NODE_ENV === "production";
-const ORIGEN_FRONTEND = process.env.FRONTEND_ORIGIN || process.env.APP_ORIGIN;
+const ORIGENES = (process.env.FRONTEND_ORIGIN || process.env.APP_ORIGIN || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter((o) => o.length > 0);
+
 const ESTADOS_EQUIPO = ["Sin fallas", "Con fallas", "Fuera de servicio"];
 const ESTADOS_FALLA = ["Pendiente", "En proceso", "Resuelta"];
 const TIPOS_EQUIPO = ["caja", "balanza", "impresora"];
@@ -28,12 +34,11 @@ if (!process.env.MONGODB_URI || !process.env.SESSION_SECRET) {
 }
 
 app.disable("x-powered-by");
-app.set("trust proxy", 1); // Necesario si Nginx termina el HTTPS en AWS.
+app.set("trust proxy", 1); // Necesario si Nginx u otro proxy termina el HTTPS.
 app.use(express.json({ limit: "32kb" }));
 
-// Si el frontend usa otro puerto, configura FRONTEND_ORIGIN en .env.
-if (ORIGEN_FRONTEND) {
-  app.use(cors({ origin: ORIGEN_FRONTEND, credentials: true }));
+if (ORIGENES.length > 0) {
+  app.use(cors({ origin: ORIGENES, credentials: true }));
 }
 
 // Evita solicitudes de escritura desde otros orígenes del navegador.
@@ -41,7 +46,7 @@ app.use((req, res, next) => {
   if (["POST", "PATCH", "PUT", "DELETE"].includes(req.method)) {
     const origen = req.get("origin");
     const mismoOrigen = `${req.protocol}://${req.get("host")}`;
-    if (origen && origen !== mismoOrigen && origen !== ORIGEN_FRONTEND) {
+    if (origen && origen !== mismoOrigen && !ORIGENES.includes(origen)) {
       return res.status(403).json({ error: "Origen no autorizado" });
     }
   }
@@ -76,9 +81,9 @@ const loginLimiter = rateLimit({
 const errorHttp = (codigo, mensaje) =>
   Object.assign(new Error(mensaje), { status: codigo });
 const idValido = (id) => mongoose.isValidObjectId(id);
-const rolNormalizado = (rol) => rol === "administrativo" ? "administrador" : rol;
+const rolNormalizado = (rol) => (rol === "administrativo" ? "administrador" : rol);
 const textoValido = (valor, max = 200) =>
-  typeof valor === "string" && !!valor.trim() && valor.trim().length <= max;
+  typeof valor === "string" && valor.trim().length > 0 && valor.trim().length <= max;
 const passwordValida = (p) =>
   typeof p === "string" && p.length >= 8 && p.length <= 128 &&
   /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p) && !/\s/.test(p);
@@ -99,8 +104,9 @@ async function requireAuth(req, res, next) {
   }
   const user = await User.findById(req.session.usuario.id);
   if (!user || user.activo === false) {
-    req.session.destroy(() => { });
-    return res.status(401).json({ error: "Sesión no válida" });
+    return req.session.destroy(() => {
+      res.status(401).json({ error: "Sesión no válida" });
+    });
   }
   req.usuario = {
     id: String(user._id),
@@ -114,14 +120,15 @@ async function requireAuth(req, res, next) {
 
 const requireRol = (...roles) => [
   requireAuth,
-  (req, res, next) => roles.includes(req.usuario.rol)
+  (req, res, next) => (roles.includes(req.usuario.rol)
     ? next()
-    : res.status(403).json({ error: "Sin permiso" })
+    : res.status(403).json({ error: "Sin permiso" }))
 ];
 
 function validarId(id) {
   if (!idValido(id)) throw errorHttp(400, "ID inválido");
 }
+
 function comprobarSucursal(req, sucursalId) {
   if (req.usuario.rol === "encargado" &&
     (!req.usuario.sucursalId || String(sucursalId) !== req.usuario.sucursalId)) {
@@ -129,14 +136,13 @@ function comprobarSucursal(req, sucursalId) {
   }
 }
 
-
 app.get("/api/salud", (req, res) => res.json({ ok: true }));
 
 app.post("/api/login", loginLimiter, async (req, res, next) => {
   const { password } = req.body ?? {};
   const correo = req.body?.correo ?? req.body?.email;
   if (!textoValido(correo, 100) || !EMAIL_RE.test(correo.trim()) ||
-    typeof password !== "string" || password.length > 256) {
+    typeof password !== "string" || password.length === 0 || password.length > 256) {
     return res.status(400).json({ error: "Datos de inicio de sesión inválidos" });
   }
 
@@ -146,14 +152,15 @@ app.post("/api/login", loginLimiter, async (req, res, next) => {
     await verificarPassword(password, user.passwordHash);
   if (!correcto) return res.status(401).json({ error: "Credenciales incorrectas" });
 
-  // Regenera la sesión para evitar reutilizar un identificador anterior.
   req.session.regenerate((err) => {
     if (err) return next(err);
     req.session.usuario = { id: String(user._id) };
     req.session.save((error) => {
       if (error) return next(error);
       res.json({
-        id: String(user._id), nombre: user.nombre, correo: user.correo,
+        id: String(user._id),
+        nombre: user.nombre,
+        correo: user.correo,
         rol: rolNormalizado(user.rol),
         sucursalId: user.sucursalId ? String(user.sucursalId) : null
       });
@@ -162,6 +169,7 @@ app.post("/api/login", loginLimiter, async (req, res, next) => {
 });
 
 app.get("/api/me", requireAuth, (req, res) => res.json(req.usuario));
+
 app.post("/api/logout", (req, res, next) => {
   req.session.destroy((err) => {
     if (err) return next(err);
@@ -170,16 +178,17 @@ app.post("/api/logout", (req, res, next) => {
   });
 });
 
-
 app.get("/api/sucursales", requireAuth, async (req, res) => {
   const filtro = req.usuario.rol === "encargado"
-    ? { _id: req.usuario.sucursalId || null } : {};
+    ? { _id: req.usuario.sucursalId || null }
+    : {};
   const sucursales = await Sucursal.find(filtro).lean();
   const resultado = await Promise.all(sucursales.map(async (s) => ({
     ...s,
     totalEquipos: await Equipo.countDocuments({ sucursalId: s._id }),
     equiposFallando: await Equipo.countDocuments({
-      sucursalId: s._id, estado: { $ne: "Sin fallas" }
+      sucursalId: s._id,
+      estado: { $ne: "Sin fallas" }
     })
   })));
   res.json(resultado);
@@ -208,13 +217,14 @@ app.get("/api/sucursales/:id/fallas", requireRol("soporte", "administrador"), as
 app.get("/api/equipos", requireAuth, async (req, res) => {
   const solicitada = req.query.sucursalId;
   if (solicitada) validarId(solicitada);
-  if (solicitada) comprobarSucursal(req, solicitada);
-  const sucursalId = req.usuario.rol === "encargado"
-    ? req.usuario.sucursalId : solicitada;
-  const filtro = sucursalId ? { sucursalId } : {};
-  if (req.usuario.rol === "encargado" && !sucursalId) {
-    throw errorHttp(403, "No tienes una sucursal asignada");
+  if (req.usuario.rol === "encargado") {
+    if (!req.usuario.sucursalId) {
+      throw errorHttp(403, "No tienes una sucursal asignada");
+    }
+    if (solicitada) comprobarSucursal(req, solicitada);
   }
+  const sucursalId = req.usuario.rol === "encargado" ? req.usuario.sucursalId : solicitada;
+  const filtro = sucursalId ? { sucursalId } : {};
   res.json(await Equipo.find(filtro));
 });
 
@@ -236,7 +246,10 @@ app.post("/api/equipos", requireRol("administrador"), async (req, res) => {
     throw errorHttp(404, "Sucursal no encontrada");
   }
   const equipo = await Equipo.create({
-    nombre: nombre.trim(), tipo, sucursalId, estado: "Sin fallas"
+    nombre: nombre.trim(),
+    tipo,
+    sucursalId,
+    estado: "Sin fallas"
   });
   res.status(201).json(equipo);
 });
@@ -281,7 +294,8 @@ async function actualizarEstadoEquipo(req, res) {
     const equipo = await Equipo.findById(req.params.id).session(sesion);
     if (!equipo) throw errorHttp(404, "Equipo no encontrado");
     const abierta = await Falla.findOne({
-      equipoId: equipo._id, estado: { $ne: "Resuelta" }
+      equipoId: equipo._id,
+      estado: { $ne: "Resuelta" }
     }).session(sesion);
 
     if (estado === "Sin fallas") {
@@ -322,7 +336,6 @@ app.delete("/api/equipos/:id", requireRol("administrador"), async (req, res) => 
   res.status(204).end();
 });
 
-
 app.get("/api/fallas", requireRol("soporte", "administrador"), async (req, res) => {
   const { sucursalId, equipoId } = req.query;
   const filtro = {};
@@ -333,7 +346,7 @@ app.get("/api/fallas", requireRol("soporte", "administrador"), async (req, res) 
   if (sucursalId) {
     validarId(sucursalId);
     const ids = await Equipo.find({ sucursalId }).distinct("_id");
-    if (equipoId && !ids.some((id) => String(id) === equipoId)) {
+    if (equipoId && !ids.some((id) => String(id) === String(equipoId))) {
       return res.json([]);
     }
     filtro.equipoId = equipoId || { $in: ids };
@@ -348,9 +361,6 @@ app.get("/api/fallas", requireRol("soporte", "administrador"), async (req, res) 
       }
     })
     .sort({ fechaFalla: -1 });
-
-  console.log("Equipo recuperado:", fallas[0]?.equipoId);
-
   res.json(fallas);
 });
 
@@ -375,14 +385,18 @@ app.post("/api/fallas", requireRol("encargado"), async (req, res) => {
     if (!equipo) throw errorHttp(404, "Equipo no encontrado");
     comprobarSucursal(req, equipo.sucursalId);
     const abierta = await Falla.exists({
-      equipoId: equipo._id, estado: { $ne: "Resuelta" }
+      equipoId: equipo._id,
+      estado: { $ne: "Resuelta" }
     }).session(sesion);
     if (abierta || equipo.estado !== "Sin fallas") {
       throw errorHttp(409, "El equipo ya tiene una falla activa");
     }
     const [falla] = await Falla.create([{
-      equipoId: equipo._id, descripcion: descripcion.trim(),
-      fechaFalla: new Date(), fechaResolucion: null, estado: "Pendiente"
+      equipoId: equipo._id,
+      descripcion: descripcion.trim(),
+      fechaFalla: new Date(),
+      fechaResolucion: null,
+      estado: "Pendiente"
     }], { session: sesion });
     equipo.estado = "Con fallas";
     await equipo.save({ session: sesion });
@@ -462,8 +476,11 @@ app.post("/api/usuarios", requireRol("administrador"), async (req, res) => {
   }
   const sucursal = await sucursalParaRol(rolFinal, sucursalId);
   const user = await User.create({
-    nombre: nombre.trim(), correo: correo.trim().toLowerCase(),
-    rol: rolFinal, sucursalId: sucursal, activo: true,
+    nombre: nombre.trim(),
+    correo: correo.trim().toLowerCase(),
+    rol: rolFinal,
+    sucursalId: sucursal,
+    activo: true,
     passwordHash: await argon2.hash(password)
   });
   res.status(201).json(await User.findById(user._id));
@@ -512,13 +529,30 @@ app.delete("/api/usuarios/:id", requireRol("administrador"), async (req, res) =>
   if (req.params.id === req.usuario.id) {
     throw errorHttp(409, "No puedes desactivar tu propia cuenta");
   }
-  const user = await User.findByIdAndUpdate(req.params.id, { activo: false },
-    { new: true, runValidators: true });
+  const user = await User.findByIdAndUpdate(
+    req.params.id,
+    { activo: false },
+    { new: true, runValidators: true }
+  );
   if (!user) throw errorHttp(404, "Usuario no encontrado");
   res.json(user);
 });
 
+// Frontend -> build de React (útil cuando se sirve desde el mismo backend).
+const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "../client/dist");
+app.use(express.static(DIST));
+
+app.use((req, res, next) => {
+  if (req.method !== "GET" || req.path.startsWith("/api")) {
+    return next();
+  }
+  res.sendFile(path.join(DIST, "index.html"), (err) => {
+    if (err) next();
+  });
+});
+
 app.use((req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
+
 app.use((err, req, res, next) => {
   if (err.status) return res.status(err.status).json({ error: err.message });
   if (err.code === 11000) return res.status(409).json({ error: "Dato duplicado" });
