@@ -15,6 +15,12 @@ main h2 {
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
 }
 
+[data-theme="dark"] .bienvenida,
+[data-theme="dark"] .inicio-sesion,
+[data-theme="dark"] .inicio-sesion input {
+    border-color: var(--ok);
+}
+
 .bienvenida h2 {
     font-size: 18px;
 }
@@ -23,12 +29,12 @@ main h2 {
     width: 350px;
     margin: 50px auto;
     padding: 60px;
-    background-color: white;
+    background-color: var(--surface);
     border: 3px solid darkgreen;
     border-radius: 67px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
     text-align: center;
-    color: black;
+    color: var(--text);
 }
 
 .inicio-sesion label {
@@ -42,6 +48,18 @@ main h2 {
     margin-top: 5px;
     border: 2px solid darkgreen;
     border-radius: 20px;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+.inicio-sesion input::placeholder {
+    color: var(--muted);
+}
+
+.inicio-sesion input:focus-visible,
+.inicio-sesion button:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
 }
 
 .inicio-sesion button {
