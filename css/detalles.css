@@ -39,6 +39,7 @@
     color: var(--text);
 }
 
+
 /* Lista de equipos */
 
 .lista-equipos {
@@ -68,4 +69,56 @@
 
 .lista-equipos li p {
     margin: 8px 0;
+}
+/* Botones de acción en tarjetas de equipos */
+
+.lista-equipos li .btn-ver {
+    display: inline-block;
+    margin-top: 10px;
+    margin-right: 8px;
+    padding: 8px 16px;
+    background-color: darkgreen;
+    color: #ffffff;
+    border: 2px solid darkgreen;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.lista-equipos li .btn-ver:hover {
+    background-color: #1e5c1e;
+    border-color: #1e5c1e;
+}
+
+.lista-equipos li .btn-reportar {
+    background-color: #b42330;
+    border-color: #b42330;
+    color: #ffffff;
+}
+
+.lista-equipos li .btn-reportar:hover {
+    background-color: #8f1a24;
+    border-color: #8f1a24;
+}
+
+.lista-equipos li .btn-reabrir {
+    background-color: var(--surface);
+    border-color: #d97706;
+    color: #b45309;
+}
+
+.lista-equipos li .btn-reabrir:hover {
+    background-color: rgba(217, 119, 6, 0.14);
+}
+
+[data-theme="dark"] .lista-equipos li .btn-reabrir {
+    border-color: #f59e0b;
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .lista-equipos li .btn-reabrir:hover {
+    background-color: rgba(245, 158, 11, 0.16);
 }

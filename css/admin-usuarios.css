@@ -1,8 +1,9 @@
-
 /* Administración de usuarios */
 
 .usuarios-panel {
-    background-color: white;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 20px;
     padding: 25px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -48,12 +49,12 @@
 }
 
 .usuarios-secundario {
-    background-color: white;
+    background-color: var(--surface);
     color: darkgreen;
 }
 
 .usuarios-secundario:hover {
-    background-color: #e8f2e8;
+    background-color: rgba(30, 92, 30, 0.12);
 }
 
 .usuarios-desactivar {
@@ -66,8 +67,8 @@
 }
 
 .usuarios-formulario {
-    background-color: #f7faf7;
-    border: 1px solid #dce8dc;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
     border-radius: 20px;
     padding: 20px;
     margin-bottom: 25px;
@@ -96,13 +97,14 @@
     padding: 10px;
     border: 2px solid darkgreen;
     border-radius: 15px;
-    background-color: white;
+    background-color: var(--surface);
+    color: var(--text);
     font-size: 14px;
 }
 
 .usuarios-campo small,
 .usuarios-nota {
-    color: #666;
+    color: var(--muted);
     font-size: 12px;
 }
 
@@ -141,11 +143,11 @@
 
 .usuarios-tabla td {
     padding: 14px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--border);
 }
 
 .usuarios-tabla tbody tr:hover {
-    background-color: #f7faf7;
+    background-color: rgba(30, 92, 30, 0.08);
 }
 
 .usuarios-acciones-tabla {
@@ -187,3 +189,18 @@
     color: #b42330;
     text-align: center;
 }
+
+[data-theme="dark"] .usuarios-campo input,
+[data-theme="dark"] .usuarios-campo select,
+[data-theme="dark"] .usuarios-secundario {
+    border-color: #489c52;
+}
+
+[data-theme="dark"] .usuarios-secundario {
+    color: #7ee08c;
+}
+
+[data-theme="dark"] .usuarios-tabla tbody tr:hover {
+    background-color: rgba(103, 209, 118, 0.1);
+}
+```[cite: 3]

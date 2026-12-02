@@ -2,15 +2,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tabla = document.getElementById('tabla-fallas');
     const filtroSucursal = document.getElementById('filtro-sucursal');
     const filtroEstado = document.getElementById('filtro-estado');
+    const filtroGravedad = document.getElementById('filtro-gravedad');
     const totalFallas = document.getElementById('total-fallas');
     const totalAbiertas = document.getElementById('total-abiertas');
     const totalResueltas = document.getElementById('total-resueltas');
 
-   
     const esLocal = ['localhost', '127.0.0.1']
         .includes(window.location.hostname);
 
-    const API = `http://${window.location.hostname}:4000/api`;
+    const API = esLocal
+        ? `http://${window.location.hostname}:4000/api`
+        : '/api';
 
     let fallas = [];
 
@@ -20,7 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const fila = document.createElement('tr');
         const celda = document.createElement('td');
 
-        celda.colSpan = 6;
+        celda.colSpan = 7;
         celda.className = 'sin-datos';
         celda.textContent = mensaje;
 
@@ -45,7 +47,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     function claseEstado(estado) {
         if (estado === 'Resuelta') return 'estado-resuelta';
         if (estado === 'En proceso') return 'estado-proceso';
+        if (estado === 'Reabierta') return 'estado-reabierta';
         return 'estado-pendiente';
+    }
+
+    function claseGravedad(gravedad) {
+        if (gravedad === 'Alta') return 'gravedad-alta';
+        if (gravedad === 'Baja') return 'gravedad-baja';
+        return 'gravedad-media';
     }
 
     function agregarCelda(fila, texto) {
@@ -65,9 +74,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         lista.forEach(falla => {
             const fila = document.createElement('tr');
 
-            
             const equipo = falla.equipoId;
             const sucursal = equipo?.sucursalId;
+            const gravedad = falla.gravedad || 'Media';
 
             agregarCelda(
                 fila,
@@ -80,6 +89,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             );
 
             agregarCelda(fila, falla.descripcion);
+
+            const celdaGravedad = document.createElement('td');
+            const badgeGravedad = document.createElement('span');
+            badgeGravedad.className = 'gravedad ' + claseGravedad(gravedad);
+            badgeGravedad.textContent = gravedad;
+            celdaGravedad.appendChild(badgeGravedad);
+            fila.appendChild(celdaGravedad);
+
             agregarCelda(fila, formatearFecha(falla.fechaFalla));
             agregarCelda(fila, formatearFecha(falla.fechaResolucion));
 
@@ -109,12 +126,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         const lista = fallas.filter(falla => {
             const nombreSucursal =
                 falla.equipoId?.sucursalId?.nombre || '';
+            const gravedadFalla = falla.gravedad || 'Media';
 
             return (
                 (!filtroSucursal.value ||
                     nombreSucursal === filtroSucursal.value) &&
                 (!filtroEstado.value ||
-                    falla.estado === filtroEstado.value)
+                    falla.estado === filtroEstado.value) &&
+                (!filtroGravedad?.value ||
+                    gravedadFalla === filtroGravedad.value)
             );
         });
 
@@ -142,14 +162,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     filtroSucursal.addEventListener('change', filtrar);
     filtroEstado.addEventListener('change', filtrar);
+    filtroGravedad?.addEventListener('change', filtrar);
 
     mostrarMensaje('Cargando fallas desde MongoDB...');
 
     try {
         const respuesta = await fetch(`${API}/fallas`, {
-        method: 'GET',
-        credentials: 'include'
-    });
+            method: 'GET',
+            credentials: 'include'
+        });
 
         if (!respuesta.ok) {
             if (respuesta.status === 401) {

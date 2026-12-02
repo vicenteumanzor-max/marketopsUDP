@@ -7,8 +7,6 @@ import MongoStore from "connect-mongo";
 import argon2 from "argon2";
 import bcrypt from "bcrypt";
 import { rateLimit } from "express-rate-limit";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { Sucursal } from "./models/sucursal.mjs";
 import { Equipo } from "./models/equipo.mjs";
@@ -24,7 +22,8 @@ const ORIGENES = (process.env.FRONTEND_ORIGIN || process.env.APP_ORIGIN || "")
   .filter((o) => o.length > 0);
 
 const ESTADOS_EQUIPO = ["Sin fallas", "Con fallas", "Fuera de servicio"];
-const ESTADOS_FALLA = ["Pendiente", "En proceso", "Resuelta"];
+const ESTADOS_FALLA = ["Pendiente", "En proceso", "Resuelta", "Reabierta"];
+const GRAVEDADES_FALLA = ["Baja", "Media", "Alta"];
 const TIPOS_EQUIPO = ["caja", "balanza", "impresora"];
 const ROLES = ["administrador", "soporte", "encargado"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -183,14 +182,43 @@ app.get("/api/sucursales", requireAuth, async (req, res) => {
     ? { _id: req.usuario.sucursalId || null }
     : {};
   const sucursales = await Sucursal.find(filtro).lean();
-  const resultado = await Promise.all(sucursales.map(async (s) => ({
-    ...s,
-    totalEquipos: await Equipo.countDocuments({ sucursalId: s._id }),
-    equiposFallando: await Equipo.countDocuments({
-      sucursalId: s._id,
-      estado: { $ne: "Sin fallas" }
-    })
-  })));
+  const pesoGravedad = { Alta: 3, Media: 2, Baja: 1 };
+
+  const resultado = await Promise.all(sucursales.map(async (s) => {
+    const equiposSucursal = await Equipo.find({ sucursalId: s._id })
+      .select("_id estado")
+      .lean();
+    const idsEquipos = equiposSucursal.map((e) => e._id);
+
+    const fallasActivas = idsEquipos.length > 0
+      ? await Falla.find({
+          equipoId: { $in: idsEquipos },
+          estado: { $ne: "Resuelta" }
+        }).select("gravedad").lean()
+      : [];
+
+    const conteoGravedad = { Alta: 0, Media: 0, Baja: 0 };
+    let maxPeso = 0;
+    let gravedadMaxima = null;
+
+    for (const f of fallasActivas) {
+      const g = GRAVEDADES_FALLA.includes(f.gravedad) ? f.gravedad : "Media";
+      conteoGravedad[g] += 1;
+      if ((pesoGravedad[g] || 0) > maxPeso) {
+        maxPeso = pesoGravedad[g];
+        gravedadMaxima = g;
+      }
+    }
+
+    return {
+      ...s,
+      totalEquipos: equiposSucursal.length,
+      equiposFallando: equiposSucursal.filter((e) => e.estado !== "Sin fallas").length,
+      gravedadMaxima,
+      conteoGravedad
+    };
+  }));
+
   res.json(resultado);
 });
 
@@ -287,7 +315,9 @@ async function actualizarEstadoEquipo(req, res) {
   validarId(req.params.id);
   const { estado } = req.body ?? {};
   const descripcion = req.body?.descripcion ?? req.body?.motivo;
+  const gravedad = req.body?.gravedad ?? "Media";
   if (!ESTADOS_EQUIPO.includes(estado)) throw errorHttp(400, "Estado inválido");
+  if (!GRAVEDADES_FALLA.includes(gravedad)) throw errorHttp(400, "Gravedad inválida");
 
   let actualizado;
   await mongoose.connection.transaction(async (sesion) => {
@@ -311,6 +341,7 @@ async function actualizarEstadoEquipo(req, res) {
       await Falla.create([{
         equipoId: equipo._id,
         descripcion: descripcion.trim(),
+        gravedad,
         fechaFalla: new Date(),
         estado: "Pendiente",
         fechaResolucion: null
@@ -336,21 +367,36 @@ app.delete("/api/equipos/:id", requireRol("administrador"), async (req, res) => 
   res.status(204).end();
 });
 
-app.get("/api/fallas", requireRol("soporte", "administrador"), async (req, res) => {
+app.get("/api/fallas", requireRol("soporte", "administrador", "encargado"), async (req, res) => {
   const { sucursalId, equipoId } = req.query;
   const filtro = {};
+
   if (equipoId) {
     validarId(equipoId);
     filtro.equipoId = equipoId;
   }
-  if (sucursalId) {
-    validarId(sucursalId);
-    const ids = await Equipo.find({ sucursalId }).distinct("_id");
-    if (equipoId && !ids.some((id) => String(id) === String(equipoId))) {
+
+  let sucursalEfectiva = sucursalId;
+  if (req.usuario.rol === "encargado") {
+    if (!req.usuario.sucursalId) {
+      throw errorHttp(403, "No tienes una sucursal asignada");
+    }
+    if (sucursalId) {
+      validarId(sucursalId);
+      comprobarSucursal(req, sucursalId);
+    }
+    sucursalEfectiva = req.usuario.sucursalId;
+  }
+
+  if (sucursalEfectiva) {
+    validarId(sucursalEfectiva);
+    const ids = await Equipo.find({ sucursalId: sucursalEfectiva }).distinct("_id");
+    if (equipoId && !ids.some((id) => String(id) === equipoId)) {
       return res.json([]);
     }
     filtro.equipoId = equipoId || { $in: ids };
   }
+
   const fallas = await Falla.find(filtro)
     .populate({
       path: "equipoId",
@@ -361,6 +407,7 @@ app.get("/api/fallas", requireRol("soporte", "administrador"), async (req, res) 
       }
     })
     .sort({ fechaFalla: -1 });
+
   res.json(fallas);
 });
 
@@ -373,10 +420,13 @@ app.get("/api/fallas/:id", requireRol("soporte", "administrador"), async (req, r
 });
 
 app.post("/api/fallas", requireRol("encargado"), async (req, res) => {
-  const { equipoId, descripcion } = req.body ?? {};
+  const { equipoId, descripcion, gravedad = "Media" } = req.body ?? {};
   validarId(equipoId);
   if (!textoValido(descripcion, 1000)) {
     throw errorHttp(400, "La descripción es obligatoria");
+  }
+  if (!GRAVEDADES_FALLA.includes(gravedad)) {
+    throw errorHttp(400, "La gravedad es inválida");
   }
 
   let creada;
@@ -394,6 +444,7 @@ app.post("/api/fallas", requireRol("encargado"), async (req, res) => {
     const [falla] = await Falla.create([{
       equipoId: equipo._id,
       descripcion: descripcion.trim(),
+      gravedad,
       fechaFalla: new Date(),
       fechaResolucion: null,
       estado: "Pendiente"
@@ -445,6 +496,56 @@ app.patch("/api/fallas/:id", requireRol("soporte"), async (req, res) => {
     actualizada = falla;
   });
   res.json(actualizada);
+});
+
+// El encargado reabre una falla resuelta del mismo equipo sin crear un documento nuevo.
+app.post("/api/fallas/:id/reabrir", requireRol("encargado"), async (req, res) => {
+  validarId(req.params.id);
+  const motivo = req.body?.motivo;
+  if (motivo !== undefined && motivo !== null && String(motivo).trim() !== "" && !textoValido(motivo, 1000)) {
+    throw errorHttp(400, "El motivo de reapertura es inválido");
+  }
+
+  let reabierta;
+  await mongoose.connection.transaction(async (sesion) => {
+    const falla = await Falla.findById(req.params.id).session(sesion);
+    if (!falla) throw errorHttp(404, "Falla no encontrada");
+    if (falla.estado !== "Resuelta") {
+      throw errorHttp(409, "Solo se pueden reabrir fallas que estén resueltas");
+    }
+
+    const equipo = await Equipo.findById(falla.equipoId).session(sesion);
+    if (!equipo) throw errorHttp(404, "Equipo asociado no encontrado");
+    comprobarSucursal(req, equipo.sucursalId);
+
+    const abierta = await Falla.exists({
+      _id: { $ne: falla._id },
+      equipoId: equipo._id,
+      estado: { $ne: "Resuelta" }
+    }).session(sesion);
+
+    if (abierta || equipo.estado !== "Sin fallas") {
+      throw errorHttp(409, "El equipo ya tiene una falla activa");
+    }
+
+    const motivoLimpio = motivo && String(motivo).trim()
+      ? String(motivo).trim()
+      : "Reabierta por encargado: la falla persistió tras la reparación.";
+
+    falla.estado = "Reabierta";
+    falla.fechaResolucion = null;
+    falla.fechaReapertura = new Date();
+    falla.reabiertaCount = (falla.reabiertaCount || 0) + 1;
+    falla.motivoReapertura = motivoLimpio;
+    await falla.save({ session: sesion });
+
+    equipo.estado = "Con fallas";
+    await equipo.save({ session: sesion });
+
+    reabierta = falla;
+  });
+
+  res.json(reabierta);
 });
 
 app.get("/api/usuarios", requireRol("administrador"), async (req, res) => {
@@ -536,19 +637,6 @@ app.delete("/api/usuarios/:id", requireRol("administrador"), async (req, res) =>
   );
   if (!user) throw errorHttp(404, "Usuario no encontrado");
   res.json(user);
-});
-
-// Frontend -> build de React (útil cuando se sirve desde el mismo backend).
-const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "../client/dist");
-app.use(express.static(DIST));
-
-app.use((req, res, next) => {
-  if (req.method !== "GET" || req.path.startsWith("/api")) {
-    return next();
-  }
-  res.sendFile(path.join(DIST, "index.html"), (err) => {
-    if (err) next();
-  });
 });
 
 app.use((req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
