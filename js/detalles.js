@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', function() {
     const params = new URLSearchParams(window.location.search);
     const idSucursal = params.get('id');
@@ -49,12 +48,15 @@ document.addEventListener('DOMContentLoaded', function() {
             ]);
 
             const fallasActivas = new Map();
+            const ultimaFallaResuelta = new Map();
 
-            if (
+            const puedeVerFallas =
                 usuarioActivo.rol === 'soporte' ||
                 usuarioActivo.rol === 'administrador' ||
-                usuarioActivo.rol === 'administrativo'
-            ) {
+                usuarioActivo.rol === 'administrativo' ||
+                usuarioActivo.rol === 'encargado';
+
+            if (puedeVerFallas) {
                 const respuestaFallas = await fetch(
                     `${API}/fallas?sucursalId=${encodeURIComponent(id)}`,
                     opciones
@@ -67,14 +69,25 @@ document.addEventListener('DOMContentLoaded', function() {
                 const fallas = await respuestaFallas.json();
 
                 fallas.forEach(falla => {
+                    const equipoId = falla.equipoId?._id ?? falla.equipoId;
+                    if (!equipoId) return;
+                    const claveEquipo = String(equipoId);
+
                     if (falla.estado === 'Resuelta') {
+                        const actual = ultimaFallaResuelta.get(claveEquipo);
+                        const fechaNueva = new Date(falla.fechaResolucion || falla.fechaFalla || 0).getTime();
+                        const fechaActual = actual
+                            ? new Date(actual.fechaResolucion || actual.fechaFalla || 0).getTime()
+                            : -1;
+
+                        if (!actual || fechaNueva >= fechaActual) {
+                            ultimaFallaResuelta.set(claveEquipo, falla);
+                        }
                         return;
                     }
 
-                    const equipoId = falla.equipoId?._id ?? falla.equipoId;
-
-                    if (equipoId && !fallasActivas.has(String(equipoId))) {
-                        fallasActivas.set(String(equipoId), falla);
+                    if (!fallasActivas.has(claveEquipo)) {
+                        fallasActivas.set(claveEquipo, falla);
                     }
                 });
             }
@@ -110,13 +123,10 @@ document.addEventListener('DOMContentLoaded', function() {
             ];
 
             categorias.forEach(categoria => {
-
                 const equiposCategoria = equipos.filter(equipo =>
                     equipo.tipo === categoria.tipo
                 );
 
-                // Ordenar numéricamente las cajas e impresoras.
-                // Conservar el orden original de las balanzas.
                 const ordenBalanzas = [
                     'Balanza pan',
                     'Balanza verduras',
@@ -155,14 +165,28 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     const tieneFalla = equipo.estado !== 'Sin fallas';
                     const falla = fallasActivas.get(String(equipo._id));
+                    const fallaPrevia = ultimaFallaResuelta.get(String(equipo._id));
 
                     if (tieneFalla && falla) {
+                        const gravedadTexto = falla.gravedad || 'Media';
                         descripcionHTML = `
+                            <p>
+                                Gravedad: <b>${escaparHTML(gravedadTexto)}</b>
+                            </p>
                             <p>
                                 Descripción de falla:
                                 <i>${escaparHTML(falla.descripcion)}</i>
                             </p>
                         `;
+
+                        if (falla.estado === 'Reabierta' && falla.motivoReapertura) {
+                            descripcionHTML += `
+                                <p>
+                                    Motivo reapertura:
+                                    <i>${escaparHTML(falla.motivoReapertura)}</i>
+                                </p>
+                            `;
+                        }
 
                         if (falla.fechaFalla) {
                             fechaReporte = new Date(
@@ -175,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         usuarioActivo.rol === 'encargado' &&
                         equipo.estado === 'Sin fallas'
                     ) {
-                        botonAccion = `
+                        botonAccion += `
                             <button
                                 type="button"
                                 data-accion="reportar"
@@ -185,9 +209,21 @@ document.addEventListener('DOMContentLoaded', function() {
                                 Reportar Falla
                             </button>
                         `;
-                    }
 
-                    else if (
+                        if (fallaPrevia) {
+                            botonAccion += `
+                                <button
+                                    type="button"
+                                    data-accion="reabrir"
+                                    data-falla="${escaparHTML(fallaPrevia._id)}"
+                                    class="btn-ver btn-reabrir"
+                                    title="Falla anterior: ${escaparHTML(fallaPrevia.descripcion)}"
+                                >
+                                    Reabrir última falla
+                                </button>
+                            `;
+                        }
+                    } else if (
                         usuarioActivo.rol === 'soporte' &&
                         tieneFalla
                     ) {
@@ -218,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             ${botonAccion}
 
                             <p>
-                                <small style="color: gray;">
+                                <small class="fecha-reporte">
                                     ${escaparHTML(fechaReporte)}
                                 </small>
                             </p>
@@ -235,6 +271,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 .forEach(boton => {
                     boton.addEventListener('click', function() {
                         window.reportarFalla(boton.dataset.equipo);
+                    });
+                });
+
+            contenedor.querySelectorAll('[data-accion="reabrir"]')
+                .forEach(boton => {
+                    boton.addEventListener('click', function() {
+                        if (typeof window.reabrirFalla === 'function') {
+                            window.reabrirFalla(boton.dataset.falla);
+                        }
                     });
                 });
 

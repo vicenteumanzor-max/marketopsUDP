@@ -17,6 +17,7 @@
             <nav class="barra">
                 <div class="usuario">
                     <p id="usuario"></p>
+                    <button type="button" id="cambiar-tema" class="btn-tema" aria-label="Cambiar tema">☀️</button>
                     <button type="button" id="cerrar-sesión" class="btn">Cerrar Sesión</button>
                 </div>
             </nav>
@@ -45,6 +46,15 @@
                 <option value="Pendiente">Pendiente</option>
                 <option value="En proceso">En proceso</option>
                 <option value="Resuelta">Resuelta</option>
+                <option value="Reabierta">Reabierta</option>
+            </select>
+
+            <label for="filtro-gravedad">Gravedad:</label>
+            <select id="filtro-gravedad">
+                <option value="">Todas</option>
+                <option value="Baja">Baja</option>
+                <option value="Media">Media</option>
+                <option value="Alta">Alta</option>
             </select>
         </section>
 
@@ -55,6 +65,7 @@
                         <th>Sucursal</th>
                         <th>Equipo</th>
                         <th>Descripción</th>
+                        <th>Gravedad</th>
                         <th>Fecha de reporte</th>
                         <th>Fecha de resolución</th>
                         <th>Estado</th>
@@ -69,6 +80,7 @@
         <p>© 2026 MarketOps. Todos los derechos reservados.</p>
         <p>Plataforma de exclusivo uso interno.</p>
     </footer>
+    <script src="../js/tema.js"></script>
     <script src="../js/sesion.js"></script>
     <script src="../js/historial.js"></script>
 </body>

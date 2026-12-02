@@ -2,6 +2,11 @@
 document.addEventListener('DOMContentLoaded', function() {
     const formLogin = document.getElementById('Inicio-sesion');
 
+    // En local usa el backend en el puerto 4000; en el servidor usa /api por el mismo dominio (HTTPS)
+    const API = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+        ? 'http://127.0.0.1:4000/api'
+        : '/api';
+
     if (formLogin) {
         formLogin.addEventListener('submit', function(event) {
             event.preventDefault();
@@ -9,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const correo = document.getElementById('email').value.trim().toLowerCase();
             const contrasena = document.getElementById('password').value;
 
-            fetch('http://127.0.0.1:4000/api/login', {
+            fetch(`${API}/login`, {
                 method: 'POST',
                 credentials: 'include',
                 headers: {

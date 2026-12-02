@@ -1,0 +1,198 @@
+
+
+.modal-falla-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+}
+
+.modal-falla-backdrop[hidden] {
+    display: none;
+}
+
+.modal-falla-caja {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface, #ffffff);
+    color: var(--text, #1c2333);
+    border: 1px solid var(--border, #e4e7ec);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.modal-falla-titulo {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.modal-falla-texto {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.45;
+    color: var(--muted, #475569);
+}
+
+.modal-falla-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.modal-falla-campo:first-child {
+    margin-top: 0;
+}
+
+.modal-falla-campo[hidden] {
+    display: none;
+}
+
+.modal-falla-campo label {
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.modal-falla-campo textarea,
+.modal-falla-campo select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 2px solid darkgreen;
+    background: var(--bg, #f5f7fb);
+    color: var(--text, #1c2333);
+    font-size: 0.95rem;
+}
+
+[data-theme="dark"] .modal-falla-campo textarea,
+[data-theme="dark"] .modal-falla-campo select {
+    border-color: #489c52;
+}
+
+.modal-falla-campo textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.modal-falla-error {
+    min-height: 18px;
+    margin: 10px 0 0;
+    color: #e63946;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.modal-falla-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.modal-falla-btn {
+    padding: 9px 16px;
+    border-radius: 18px;
+    border: 2px solid darkgreen;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.modal-falla-btn-cancelar {
+    background: transparent;
+    color: var(--text, #1c2333);
+    border-color: var(--border, #cbd5e1);
+}
+
+.modal-falla-btn-enviar {
+    background: darkgreen;
+    color: #ffffff;
+}
+
+.modal-falla-btn-enviar:hover {
+    background: #1e5c1e;
+}
+
+.aviso-falla-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    max-width: 360px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--surface, #ffffff);
+    color: var(--text, #1c2333);
+    border: 2px solid darkgreen;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    font-size: 0.92rem;
+    font-weight: 600;
+    z-index: 10000;
+}
+
+.aviso-falla-toast--error {
+    border-color: #e63946;
+    color: #e63946;
+}
+
+[data-theme="dark"] .aviso-falla-toast {
+    border-color: #489c52;
+}
+
+[data-theme="dark"] .aviso-falla-toast--error {
+    border-color: #f87171;
+    color: #fca5a5;
+}
+.modal-falla-label-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.modal-falla-ayuda-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--bg, #f5f7fb);
+    color: var(--muted, #475569);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.modal-falla-ayuda-btn:hover {
+    background: rgba(30, 92, 30, 0.1);
+    border-color: rgba(30, 92, 30, 0.45);
+    color: var(--text, #1c2333);
+}
+
+.modal-falla-ayuda-btn[aria-expanded="true"] {
+    background: rgba(30, 92, 30, 0.14);
+    border-color: darkgreen;
+    color: darkgreen;
+}
+
+[data-theme="dark"] .modal-falla-ayuda-btn:hover {
+    background: rgba(103, 209, 118, 0.12);
+    border-color: rgba(103, 209, 118, 0.45);
+    color: var(--text, #f1f5f9);
+}
+
+[data-theme="dark"] .modal-falla-ayuda-btn[aria-expanded="true"] {
+    background: rgba(103, 209, 118, 0.18);
+    border-color: #489c52;
+    color: #86ef96;
+}
