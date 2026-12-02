@@ -9,11 +9,14 @@
 }
 
 .lista-sucursales li {
-    background-color: white;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 20px;
     padding: 20px;
+    line-height: 1.4;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.2s, border-color 0.2s;
     flex: 1 1 164px;
 }
 
@@ -23,6 +26,19 @@
 
 .lista-sucursales li p {
     margin: 8px 0;
+}
+
+/* En modo oscuro los colores de estado se aclaran para que se lean sobre la tarjeta */
+[data-theme="dark"] .lista-sucursales li {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .lista-sucursales .texto-rojo {
+    color: #f87171;
+}
+
+[data-theme="dark"] .lista-sucursales .texto-verde {
+    color: #34d399;
 }
 
 .btn-ver {
@@ -40,6 +56,7 @@
     background-color: #1e5c1e;
 }
 
+/* Barra de acciones: Ver todas / Solo con fallas */
 .acciones {
     display: flex;
     align-items: center;
@@ -50,7 +67,7 @@
 .acciones button {
     padding: 8px 16px;
     border: 2px solid darkgreen;
-    background: white;
+    background: var(--surface);
     color: darkgreen;
     border-radius: 20px;
     cursor: pointer;
@@ -68,5 +85,53 @@
     border: 2px solid darkgreen;
     color: darkgreen;
     font-weight: bold;
-    background: white;
+    background: var(--surface);
+}
+
+[data-theme="dark"] .acciones button,
+[data-theme="dark"] .acciones select {
+    border-color: var(--ok);
+    color: #34d399;
+}
+
+[data-theme="dark"] .acciones button:hover {
+    background: darkgreen;
+    border-color: darkgreen;
+    color: white;
+}
+
+/* Buscador y orden */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0 20px;
+}
+
+.toolbar input,
+.toolbar select {
+    padding: 8px 14px;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+}
+
+.toolbar input {
+    flex: 1 1 220px;
+    max-width: 320px;
+}
+
+.toolbar input::placeholder {
+    color: var(--muted);
+}
+
+.toolbar input:focus-visible,
+.toolbar select:focus-visible,
+.acciones button:focus-visible,
+.btn-ver:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
 }
