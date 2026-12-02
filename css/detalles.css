@@ -39,13 +39,17 @@
     color: var(--text);
 }
 
+/* Lista de equipos */
+
 .lista-equipos {
     list-style: none;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
     padding: 0;
 }
+
+/* Tarjetas */
 
 .lista-equipos li {
     background: var(--surface);
@@ -53,9 +57,9 @@
     border: 1px solid var(--border);
     border-radius: 20px;
     padding: 20px;
+    min-width: 0;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     transition: transform 0.2s ease;
-    flex: 1 1 164px;
 }
 
 .lista-equipos li:hover {

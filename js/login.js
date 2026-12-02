@@ -34,8 +34,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 return datos;
             })
             .then(usuarioLogueado => {
-                // La sesión se crea en Express y se guarda en MongoDB.
-                // El navegador recibe la cookie automáticamente.
 
                 if (
                     usuarioLogueado.rol === 'soporte' ||
@@ -46,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 } else if (usuarioLogueado.rol === 'encargado') {
                     window.location.href =
-                        `html/detalles.html?id=${usuarioLogueado.sucursal}`;
+                        `html/detalles.html?id=${usuarioLogueado.sucursalId}`;
                 }
             })
             .catch(error => {

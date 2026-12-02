@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketOps - Administración de Equipos</title>
+
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/admin-equipos.css">
+    <link rel="stylesheet" href="../css/stylesize.css">
+</head>
+<body>
+
+<header>
+    <div class="nav">
+        <a href="../index.html">
+            <img src="../img/logo.png" alt="Logo de MarketOps" width="100">
+        </a>
+
+        <nav class="barra">
+            <div class="usuario">
+                <p id="usuario"></p>
+                <button type="button" id="cerrar-sesión" class="btn">
+                    Cerrar Sesión
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <div class="titulo">
+        <h1>Administración de Equipos</h1>
+    </div>
+</header>
+
+<main>
+    <section class="admin-panel">
+        <h2>Gestión de equipos</h2>
+
+        <p class="admin-introduccion">
+            Desde esta página puedes agregar, modificar y eliminar
+            equipos de las sucursales de MarketOps.
+        </p>
+
+        <div class="admin-filtros">
+            <label for="filtro-sucursal-admin">Sucursal:</label>
+
+            <select id="filtro-sucursal-admin"></select>
+
+            <button type="button"
+                    id="mostrar-formulario"
+                    class="admin-boton">
+                Agregar equipo
+            </button>
+        </div>
+
+        <p id="admin-mensaje" role="status" aria-live="polite"></p>
+
+        <form id="formulario-equipo"
+              class="admin-formulario"
+              hidden>
+
+            <h3 id="titulo-formulario">Agregar equipo</h3>
+
+            <input type="hidden" id="equipo-id">
+
+            <div class="admin-campos">
+                <div class="admin-campo">
+                    <label for="equipo-nombre">Nombre del equipo</label>
+                    <input
+                        type="text"
+                        id="equipo-nombre"
+                        maxlength="200"
+                        required
+                        placeholder="Ejemplo: Caja 11"
+                    >
+                </div>
+
+                <div class="admin-campo">
+                    <label for="equipo-tipo">Tipo de equipo</label>
+                    <select id="equipo-tipo" required>
+                        <option value="caja">Caja</option>
+                        <option value="balanza">Balanza</option>
+                        <option value="impresora">Impresora</option>
+                    </select>
+                </div>
+
+                <div class="admin-campo">
+                    <label for="equipo-sucursal">Sucursal</label>
+                    <select id="equipo-sucursal" required></select>
+                </div>
+            </div>
+
+            <p class="admin-nota">
+                El estado de las fallas solo puede ser modificado
+                por Soporte técnico.
+            </p>
+
+            <div class="admin-acciones-formulario">
+                <button type="submit"
+                        id="guardar-equipo"
+                        class="admin-boton">
+                    Guardar equipo
+                </button>
+
+                <button type="button"
+                        id="cancelar-formulario"
+                        class="admin-boton admin-boton-secundario">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+
+        <h3 class="admin-subtitulo">Equipos registrados</h3>
+
+        <div class="admin-tabla-contenedor">
+            <table class="admin-tabla">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabla-equipos-admin"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 MarketOps. Todos los derechos reservados.</p>
+    <p>Plataforma de exclusivo uso interno.</p>
+</footer>
+
+<script src="../js/sesion.js"></script>
+<script src="../js/admin-equipos.js"></script>
+
+</body>
+</html>

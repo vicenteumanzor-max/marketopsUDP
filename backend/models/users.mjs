@@ -31,6 +31,6 @@ const UserSchema = new mongoose.Schema({
     activo: {
         type: Boolean,
         default: true
-    },
-})
+    }
+});
 export const User = mongoose.model("User", UserSchema, "users");

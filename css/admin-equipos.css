@@ -1,0 +1,190 @@
+
+/* Administración de equipos */
+
+.admin-panel {
+    background-color: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.admin-panel h2 {
+    margin-bottom: 15px;
+}
+
+.admin-introduccion {
+    margin-bottom: 25px;
+}
+
+/* Filtros */
+
+.admin-filtros {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.admin-filtros select,
+.admin-campo select,
+.admin-campo input {
+    padding: 10px;
+    border: 2px solid darkgreen;
+    border-radius: 15px;
+    background-color: white;
+    font-size: 14px;
+}
+
+.admin-filtros select {
+    min-width: 200px;
+}
+
+/* Botones */
+
+.admin-boton {
+    padding: 9px 16px;
+    background-color: darkgreen;
+    color: white;
+    border: 2px solid darkgreen;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.admin-boton:hover {
+    background-color: #1e5c1e;
+}
+
+.admin-boton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-boton-secundario {
+    background-color: white;
+    color: darkgreen;
+}
+
+.admin-boton-secundario:hover {
+    background-color: #e8f2e8;
+}
+
+.admin-boton-eliminar {
+    background-color: #e63946;
+    border-color: #e63946;
+}
+
+.admin-boton-eliminar:hover {
+    background-color: #bf2532;
+}
+
+/* Formulario */
+
+.admin-formulario {
+    background-color: #f7faf7;
+    border: 1px solid #dce8dc;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.admin-formulario[hidden] {
+    display: none;
+}
+
+.admin-formulario h3 {
+    margin-bottom: 20px;
+}
+
+.admin-campos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.admin-campo input,
+.admin-campo select {
+    width: 100%;
+}
+
+.admin-nota {
+    margin-top: 15px;
+    color: #666;
+    font-size: 13px;
+}
+
+.admin-acciones-formulario {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Mensajes */
+
+#admin-mensaje:empty {
+    display: none;
+}
+
+.admin-mensaje {
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+
+.admin-exito {
+    background-color: #e8f5e9;
+    color: darkgreen;
+}
+
+.admin-error {
+    background-color: #fdebec;
+    color: #b42330;
+}
+
+/* Tabla */
+
+.admin-subtitulo {
+    margin-bottom: 15px;
+}
+
+.admin-tabla-contenedor {
+    overflow-x: auto;
+    border-radius: 15px;
+}
+
+.admin-tabla {
+    width: 100%;
+    min-width: 650px;
+    max-width: none;
+    border-collapse: collapse;
+}
+
+.admin-tabla th {
+    background-color: darkgreen;
+    color: white;
+    text-align: left;
+    padding: 14px;
+}
+
+.admin-tabla td {
+    padding: 14px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.admin-tabla tbody tr:hover {
+    background-color: #f7faf7;
+}
+
+.admin-acciones-tabla {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
