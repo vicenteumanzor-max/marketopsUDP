@@ -1,40 +1,87 @@
-window.reportarFalla = function(idSucursal, categoria, idEquipo) {
-    const descripcionFalla = prompt("Por favor, describa el problema que presenta este equipo:");
-    
-    if (!descripcionFalla) {
-        return; 
+
+const API_ACCIONES = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'http://127.0.0.1:4000/api'
+    : '/api';
+
+window.reportarFalla = async function(idEquipo) {
+    const descripcionFalla = prompt(
+        "Por favor, describa el problema que presenta este equipo:"
+    );
+
+    if (descripcionFalla === null) {
+        return;
     }
 
-    let sucursales = JSON.parse(sessionStorage.getItem('sucursalesBD'));
-    let sucursal = sucursales.find(s => s.id == idSucursal);
-    let equipo = sucursal.equipos[categoria].find(e => e.id === idEquipo);
+    if (!descripcionFalla.trim()) {
+        alert("Debe ingresar una descripción de la falla.");
+        return;
+    }
 
-    const fechaActual = new Date().toLocaleString('es-CL');
+    try {
+        const respuesta = await fetch(`${API_ACCIONES}/fallas`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                equipoId: idEquipo,
+                descripcion: descripcionFalla.trim()
+            })
+        });
 
-    equipo.estado = "Con fallas";
-    equipo.descripcion = descripcionFalla;
-    equipo.fechaReporte = fechaActual;
-    sucursal.fallas += 1;
+        const datos = await respuesta.json();
 
-    sessionStorage.setItem('sucursalesBD', JSON.stringify(sucursales));
-    window.imprimirDatosSucursal(idSucursal); 
+        if (!respuesta.ok) {
+            throw new Error(datos.error || 'No se pudo registrar la falla');
+        }
+
+        alert('Falla reportada correctamente.');
+
+        await window.imprimirDatosSucursal();
+
+    } catch (error) {
+        console.error('Error al reportar la falla:', error);
+        alert(error.message);
+    }
 };
 
-window.repararEquipo = function(idSucursal, categoria, idEquipo) {
-    const confirmacion = confirm("¿Confirma que este equipo ha sido reparado y está funcionando correctamente?");
-    
+window.repararEquipo = async function(idEquipo) {
+    const confirmacion = confirm(
+        "¿Confirma que este equipo ha sido reparado y está funcionando correctamente?"
+    );
+
     if (!confirmacion) {
         return;
     }
 
-    let sucursales = JSON.parse(sessionStorage.getItem('sucursalesBD'));
-    let sucursal = sucursales.find(s => s.id == idSucursal);
-    let equipo = sucursal.equipos[categoria].find(e => e.id === idEquipo);
-    equipo.estado = "Sin fallas";
-    equipo.descripcion = ""; 
-    equipo.fechaReporte = ""; 
-    sucursal.fallas -= 1;
+    try {
+        const respuesta = await fetch(
+            `${API_ACCIONES}/equipos/${encodeURIComponent(idEquipo)}/estado`,
+            {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    estado: 'Sin fallas'
+                })
+            }
+        );
 
-    sessionStorage.setItem('sucursalesBD', JSON.stringify(sucursales));
-    window.imprimirDatosSucursal(idSucursal); 
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(datos.error || 'No se pudo reparar el equipo');
+        }
+
+        alert('Equipo marcado como reparado correctamente.');
+
+        await window.imprimirDatosSucursal();
+
+    } catch (error) {
+        console.error('Error al reparar el equipo:', error);
+        alert(error.message);
+    }
 };
