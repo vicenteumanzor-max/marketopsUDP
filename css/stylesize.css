@@ -1,78 +1,127 @@
-/*1. Celular (390px o similar) */
+
+/* 1. Celular (390px o similar) */
 @media screen and (max-width: 600px) {
- 
+
     .nav {
         flex-direction: column;
         align-items: center;
         gap: 10px;
         padding: 10px;
     }
- 
+
     .barra {
         flex-direction: column;
         align-items: center;
         gap: 10px;
     }
- 
+
     .usuario {
         margin-left: 0;
         flex-direction: column;
         gap: 5px;
     }
- 
+
     /* Inicio (login) */
     .bienvenida {
         padding: 15px;
     }
- 
+
     .inicio-sesion {
         padding: 40px 25px;
     }
- 
 
-    .lista-sucursales li,
-    .lista-equipos li {
+    /* Panel de sucursales */
+    .lista-sucursales li {
         flex: 1 1 100%;
     }
- 
+
+    /* Detalle de sucursal */
+    .lista-equipos {
+        grid-template-columns: 1fr;
+    }
+
     .acciones {
         flex-direction: column;
         align-items: stretch;
     }
+
+    /* Administración de equipos */
+    .admin-filtros {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-acciones-formulario {
+        flex-direction: column;
+    }
+
+    .usuarios-campos {
+    grid-template-columns: 1fr;
+    }
+
+    .usuarios-acciones-formulario {
+    flex-direction: column;
+    }
 }
- 
+
 /* 2. Tablet (768px) */
 @media screen and (min-width: 601px) and (max-width: 1024px) {
- 
+
     .nav {
         flex-wrap: wrap;
         justify-content: space-between;
         padding: 15px;
     }
- 
-    .lista-sucursales li,
-    .lista-equipos li {
+
+    /* Panel de sucursales */
+    .lista-sucursales li {
         flex: 1 1 45%;
     }
+
+    /* Detalle de sucursal */
+    .lista-equipos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Administración de equipos */
+    .admin-campos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .usuarios-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
- 
+}
+
 /* 3. Escritorio (1366px) */
 @media screen and (min-width: 1025px) {
- 
+
     .nav {
         padding: 15px 40px;
     }
- 
-   
+
     main {
         max-width: 1200px;
         margin: 0 auto;
         padding: 20px;
     }
- 
-   
-    .lista-sucursales li,
-    .lista-equipos li {
+
+    /* Panel de sucursales */
+    .lista-sucursales li {
         flex: 1 1 22%;
+    }
+
+    /* Detalle de sucursal */
+    .lista-equipos {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* Administración de equipos */
+    .admin-campos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }

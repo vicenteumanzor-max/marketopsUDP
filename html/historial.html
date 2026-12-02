@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketOps - Historial de Fallas</title>
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/historial.css">
+    <link rel="stylesheet" href="../css/stylesize.css">
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <a href="../index.html">
+                <img src="../img/logo.png" alt="Logo de MarketOps" width="100">
+            </a>
+            <nav class="barra">
+                <div class="usuario">
+                    <p id="usuario"></p>
+                    <button type="button" id="cerrar-sesión" class="btn">Cerrar Sesión</button>
+                </div>
+            </nav>
+        </div>
+        <div class="titulo">
+            <h1>Historial de Fallas</h1>
+        </div>
+    </header>
+
+    <main>
+        <section class="resumen-historial">
+            <div><strong id="total-fallas">0</strong>Fallas registradas</div>
+            <div><strong id="total-abiertas">0</strong>Sin resolver</div>
+            <div><strong id="total-resueltas">0</strong>Resueltas</div>
+        </section>
+
+        <section class="filtros">
+            <label for="filtro-sucursal">Sucursal:</label>
+            <select id="filtro-sucursal">
+                <option value="">Todas</option>
+            </select>
+
+            <label for="filtro-estado">Estado:</label>
+            <select id="filtro-estado">
+                <option value="">Todos</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="En proceso">En proceso</option>
+                <option value="Resuelta">Resuelta</option>
+            </select>
+        </section>
+
+        <section class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sucursal</th>
+                        <th>Equipo</th>
+                        <th>Descripción</th>
+                        <th>Fecha de reporte</th>
+                        <th>Fecha de resolución</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-fallas"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 MarketOps. Todos los derechos reservados.</p>
+        <p>Plataforma de exclusivo uso interno.</p>
+    </footer>
+    <script src="../js/sesion.js"></script>
+    <script src="../js/historial.js"></script>
+</body>
+</html>

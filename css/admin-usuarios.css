@@ -1,0 +1,189 @@
+
+/* Administración de usuarios */
+
+.usuarios-panel {
+    background-color: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.usuarios-panel[hidden],
+.usuarios-formulario[hidden],
+.usuarios-campo[hidden] {
+    display: none;
+}
+
+.usuarios-panel h2 {
+    margin-bottom: 15px;
+}
+
+.usuarios-introduccion {
+    margin-bottom: 25px;
+}
+
+.usuarios-herramientas {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.usuarios-boton {
+    padding: 9px 16px;
+    background-color: darkgreen;
+    color: white;
+    border: 2px solid darkgreen;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.usuarios-boton:hover {
+    background-color: #1e5c1e;
+}
+
+.usuarios-boton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.usuarios-secundario {
+    background-color: white;
+    color: darkgreen;
+}
+
+.usuarios-secundario:hover {
+    background-color: #e8f2e8;
+}
+
+.usuarios-desactivar {
+    background-color: #e63946;
+    border-color: #e63946;
+}
+
+.usuarios-desactivar:hover {
+    background-color: #bf2532;
+}
+
+.usuarios-formulario {
+    background-color: #f7faf7;
+    border: 1px solid #dce8dc;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.usuarios-formulario h3 {
+    margin-bottom: 20px;
+}
+
+.usuarios-campos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.usuarios-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.usuarios-campo input,
+.usuarios-campo select {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid darkgreen;
+    border-radius: 15px;
+    background-color: white;
+    font-size: 14px;
+}
+
+.usuarios-campo small,
+.usuarios-nota {
+    color: #666;
+    font-size: 12px;
+}
+
+.usuarios-nota {
+    margin-top: 15px;
+}
+
+.usuarios-acciones-formulario {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.usuarios-subtitulo {
+    margin-bottom: 15px;
+}
+
+.usuarios-tabla-contenedor {
+    overflow-x: auto;
+    border-radius: 15px;
+}
+
+.usuarios-tabla {
+    width: 100%;
+    min-width: 850px;
+    max-width: none;
+    border-collapse: collapse;
+}
+
+.usuarios-tabla th {
+    background-color: darkgreen;
+    color: white;
+    padding: 14px;
+    text-align: left;
+}
+
+.usuarios-tabla td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.usuarios-tabla tbody tr:hover {
+    background-color: #f7faf7;
+}
+
+.usuarios-acciones-tabla {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.usuarios-estado-activo {
+    color: #2a9d8f;
+}
+
+.usuarios-estado-inactivo {
+    color: #e63946;
+}
+
+#mensaje-usuarios:empty {
+    display: none;
+}
+
+.usuarios-mensaje {
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.usuarios-exito {
+    background-color: #e8f5e9;
+    color: darkgreen;
+}
+
+.usuarios-error {
+    background-color: #fdebec;
+    color: #b42330;
+}
+
+#error-acceso-usuarios {
+    padding: 20px;
+    color: #b42330;
+    text-align: center;
+}

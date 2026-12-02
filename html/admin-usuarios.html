@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MarketOps - Administración de Usuarios</title>
+
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/admin-usuarios.css">
+    <link rel="stylesheet" href="../css/stylesize.css">
+</head>
+
+<body>
+<header>
+    <div class="nav">
+        <a href="../index.html">
+            <img src="../img/logo.png" alt="Logo de MarketOps" width="100">
+        </a>
+
+        <nav class="barra">
+            <div class="usuario">
+                <p id="usuario"></p>
+
+                <button type="button"
+                        id="cerrar-sesión"
+                        class="btn">
+                    Cerrar Sesión
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <div class="titulo">
+        <h1>Administración de Usuarios</h1>
+    </div>
+</header>
+
+<main>
+    <section class="usuarios-panel" id="panel-usuarios" hidden>
+
+        <h2>Gestión de usuarios</h2>
+        <p class="usuarios-introduccion">
+            Administra las cuentas y permisos de acceso
+            a la plataforma MarketOps.
+        </p>
+
+        <div class="usuarios-herramientas">
+            <button type="button"
+                    class="usuarios-boton"
+                    id="agregar-usuario">
+                Agregar usuario
+            </button>
+        </div>
+
+        <p id="mensaje-usuarios"
+           role="status"
+           aria-live="polite"></p>
+
+        <form id="formulario-usuario"
+              class="usuarios-formulario"
+              hidden>
+
+            <h3 id="titulo-formulario-usuario">
+                Agregar usuario
+            </h3>
+
+            <input type="hidden" id="usuario-id">
+
+            <div class="usuarios-campos">
+
+                <div class="usuarios-campo">
+                    <label for="usuario-nombre">Nombre</label>
+                    <input type="text"
+                           id="usuario-nombre"
+                           maxlength="200"
+                           required>
+                </div>
+
+                <div class="usuarios-campo">
+                    <label for="usuario-correo">Correo</label>
+                    <input type="email"
+                           id="usuario-correo"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="usuarios-campo">
+                    <label for="usuario-rol">Rol</label>
+                    <select id="usuario-rol" required>
+                        <option value="administrador">
+                            Administrador
+                        </option>
+                        <option value="soporte">
+                            Soporte
+                        </option>
+                        <option value="encargado">
+                            Encargado
+                        </option>
+                    </select>
+                </div>
+
+                <div class="usuarios-campo"
+                     id="campo-sucursal-usuario"
+                     hidden>
+
+                    <label for="usuario-sucursal">
+                        Sucursal asignada
+                    </label>
+
+                    <select id="usuario-sucursal"></select>
+                </div>
+
+                <div class="usuarios-campo">
+                    <label for="usuario-password">
+                        Contraseña
+                    </label>
+
+                    <input type="password"
+                           id="usuario-password"
+                           minlength="8"
+                           maxlength="128"
+                           autocomplete="new-password">
+
+                    <small id="indicacion-password">
+                        Obligatoria para usuarios nuevos.
+                    </small>
+                </div>
+            </div>
+
+            <p class="usuarios-nota">
+                La contraseña debe tener al menos 8 caracteres,
+                una mayúscula, una minúscula y un número,
+                sin espacios.
+            </p>
+
+            <div class="usuarios-acciones-formulario">
+                <button type="submit"
+                        class="usuarios-boton"
+                        id="guardar-usuario">
+                    Guardar usuario
+                </button>
+
+                <button type="button"
+                        class="usuarios-boton usuarios-secundario"
+                        id="cancelar-usuario">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+
+        <h3 class="usuarios-subtitulo">Usuarios registrados</h3>
+
+        <div class="usuarios-tabla-contenedor">
+            <table class="usuarios-tabla">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Sucursal</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabla-usuarios"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <p id="error-acceso-usuarios"
+       role="alert"
+       hidden></p>
+</main>
+
+<footer>
+    <p>© 2026 MarketOps. Todos los derechos reservados.</p>
+    <p>Plataforma de exclusivo uso interno.</p>
+</footer>
+
+<script src="../js/sesion.js"></script>
+<script src="../js/admin-usuarios.js"></script>
+
+</body>
+</html>

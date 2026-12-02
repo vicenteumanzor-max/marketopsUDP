@@ -28,5 +28,9 @@ const UserSchema = new mongoose.Schema({
         ref: "Sucursal",
         default: null
     },
-})
+    activo: {
+        type: Boolean,
+        default: true
+    }
+});
 export const User = mongoose.model("User", UserSchema, "users");
