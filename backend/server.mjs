@@ -7,8 +7,6 @@ import MongoStore from "connect-mongo";
 import argon2 from "argon2";
 import bcrypt from "bcrypt";
 import { rateLimit } from "express-rate-limit";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { Sucursal } from "./models/sucursal.mjs";
 import { Equipo } from "./models/equipo.mjs";
@@ -639,19 +637,6 @@ app.delete("/api/usuarios/:id", requireRol("administrador"), async (req, res) =>
   );
   if (!user) throw errorHttp(404, "Usuario no encontrado");
   res.json(user);
-});
-
-// Frontend -> build de React (útil cuando se sirve desde el mismo backend).
-const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "../client/dist");
-app.use(express.static(DIST));
-
-app.use((req, res, next) => {
-  if (req.method !== "GET" || req.path.startsWith("/api")) {
-    return next();
-  }
-  res.sendFile(path.join(DIST, "index.html"), (err) => {
-    if (err) next();
-  });
 });
 
 app.use((req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
