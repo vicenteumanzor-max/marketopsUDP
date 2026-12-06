@@ -1,8 +1,8 @@
-
 /* Administración de equipos */
 
 .admin-panel {
-    background-color: white;
+    background-color: var(--surface, #ffffff);
+    color: var(--text, #1c2333);
     border-radius: 20px;
     padding: 25px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -32,7 +32,8 @@
     padding: 10px;
     border: 2px solid darkgreen;
     border-radius: 15px;
-    background-color: white;
+    background-color: var(--surface, #ffffff);
+    color: var(--text, #1c2333);
     font-size: 14px;
 }
 
@@ -62,7 +63,7 @@
 }
 
 .admin-boton-secundario {
-    background-color: white;
+    background-color: var(--surface, #ffffff);
     color: darkgreen;
 }
 
@@ -82,8 +83,8 @@
 /* Formulario */
 
 .admin-formulario {
-    background-color: #f7faf7;
-    border: 1px solid #dce8dc;
+    background-color: var(--bg, #f7faf7);
+    border: 1px solid var(--border, #dce8dc);
     border-radius: 20px;
     padding: 20px;
     margin-bottom: 25px;
@@ -99,7 +100,7 @@
 
 .admin-campos {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
 }
 
@@ -113,11 +114,12 @@
 .admin-campo input,
 .admin-campo select {
     width: 100%;
+    box-sizing: border-box;
 }
 
 .admin-nota {
     margin-top: 15px;
-    color: #666;
+    color: var(--muted, #666666);
     font-size: 13px;
 }
 
@@ -125,6 +127,7 @@
     display: flex;
     gap: 10px;
     margin-top: 20px;
+    flex-wrap: wrap;
 }
 
 /* Mensajes */
@@ -176,7 +179,7 @@
 
 .admin-tabla td {
     padding: 14px;
-    border-bottom: 1px solid #eeeeee;
+    border-bottom: 1px solid var(--border, #eeeeee);
 }
 
 .admin-tabla tbody tr:hover {
@@ -188,6 +191,9 @@
     gap: 8px;
     flex-wrap: wrap;
 }
+
+/* Tema oscuro */
+
 [data-theme="dark"] .admin-filtros select,
 [data-theme="dark"] .admin-campo select,
 [data-theme="dark"] .admin-campo input,
@@ -199,6 +205,20 @@
     color: #7ee08c;
 }
 
+[data-theme="dark"] .admin-boton-secundario:hover {
+    background-color: rgba(103, 209, 118, 0.15);
+}
+
 [data-theme="dark"] .admin-tabla tbody tr:hover {
     background-color: rgba(103, 209, 118, 0.1);
+}
+
+[data-theme="dark"] .admin-exito {
+    background-color: rgba(22, 163, 74, 0.2);
+    color: #86efac;
+}
+
+[data-theme="dark"] .admin-error {
+    background-color: rgba(220, 38, 38, 0.2);
+    color: #fca5a5;
 }
