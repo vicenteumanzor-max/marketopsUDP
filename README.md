@@ -1,6 +1,6 @@
 # MarketOps - Plataforma de monitoreo de equipos en sucursal
 
-Proyecto de **Desarrollo Web y Móvil (CIT2308)**, Universidad Diego Portales, semestre 2026-2.
+Proyecto de **Desarrollo Web y Móvil**, Universidad Diego Portales
 
 MarketOps es una cadena de supermercados con 12 sucursales. Esta plataforma web permite al equipo de soporte técnico ver el estado de las cajas, balanzas e impresoras de cada sucursal, registrar fallas y consultar su historial.
 
