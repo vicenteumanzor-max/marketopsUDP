@@ -188,3 +188,17 @@
     gap: 8px;
     flex-wrap: wrap;
 }
+[data-theme="dark"] .admin-filtros select,
+[data-theme="dark"] .admin-campo select,
+[data-theme="dark"] .admin-campo input,
+[data-theme="dark"] .admin-boton-secundario {
+    border-color: #489c52;
+}
+
+[data-theme="dark"] .admin-boton-secundario {
+    color: #7ee08c;
+}
+
+[data-theme="dark"] .admin-tabla tbody tr:hover {
+    background-color: rgba(103, 209, 118, 0.1);
+}
